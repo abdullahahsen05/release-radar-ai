@@ -7,6 +7,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 from app.core.config import get_settings
 from app.core.errors import ExternalServiceError, NotFoundError
+from app.core.http import create_http_client
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -62,7 +63,7 @@ class NpmClient:
 
     def __init__(self, timeout: float | None = None) -> None:
         settings = get_settings()
-        self._client = httpx.Client(
+        self._client = create_http_client(
             base_url=NPM_REGISTRY_BASE,
             headers={"User-Agent": "release-radar"},
             timeout=timeout or settings.external_api_timeout_seconds,

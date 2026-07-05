@@ -5,6 +5,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 from app.core.config import get_settings
 from app.core.errors import ExternalServiceError
+from app.core.http import create_http_client
 from app.core.logging import get_logger
 from app.services.providers.base import EmbeddingProvider, LLMProvider
 
@@ -48,7 +49,7 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
             raise ExternalServiceError("GEMINI_API_KEY is not configured")
         self._model = model
         self._dimensions = settings.embedding_dimensions
-        self._client = httpx.Client(
+        self._client = create_http_client(
             base_url=GEMINI_API_BASE,
             timeout=settings.external_api_timeout_seconds,
             headers={"x-goog-api-key": self._api_key},
@@ -96,7 +97,7 @@ class GeminiLLMProvider(LLMProvider):
         if not self._api_key:
             raise ExternalServiceError("GEMINI_API_KEY is not configured")
         self._model = model
-        self._client = httpx.Client(
+        self._client = create_http_client(
             base_url=GEMINI_API_BASE,
             timeout=max(settings.external_api_timeout_seconds, 60.0),
             headers={"x-goog-api-key": self._api_key},

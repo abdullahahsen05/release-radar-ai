@@ -12,6 +12,7 @@ from tenacity import (
 
 from app.core.config import get_settings
 from app.core.errors import ExternalServiceError, NotFoundError
+from app.core.http import create_http_client
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -77,7 +78,7 @@ class GitHubClient:
         }
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
-        self._client = httpx.Client(
+        self._client = create_http_client(
             base_url=GITHUB_API_BASE,
             headers=headers,
             timeout=timeout or settings.external_api_timeout_seconds,

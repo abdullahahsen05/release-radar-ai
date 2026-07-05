@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:3000"
 
+    # Bind outgoing HTTP sockets to IPv4. Enable on networks with a broken
+    # IPv6 route, where requests to dual-stack hosts stall until timeout.
+    force_ipv4: bool = False
+
     # Scan cost caps (hard limits by design; see docs/RELEASE_RADAR_ARCHITECTURE_SYSTEM.md §3.3)
     max_files_per_scan: int = Field(default=200, ge=1)
     max_file_size_bytes: int = Field(default=200_000, ge=1)
