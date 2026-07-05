@@ -1,3 +1,4 @@
+import time
 from typing import Any
 
 import httpx
@@ -17,6 +18,7 @@ EMBEDDING_MODEL = "gemini-embedding-001"
 GENERATION_MODEL = "gemini-flash-lite-latest"
 
 _EMBED_BATCH_SIZE = 100
+_EMBED_BATCH_PAUSE_SECONDS = 2.0
 
 
 def _is_retryable(exc: BaseException) -> bool:
@@ -38,6 +40,15 @@ _retry_policy = retry(
     reraise=True,
 )
 
+# Embedding runs in large batches against per-minute free-tier quotas; waiting
+# out a full quota window is cheaper than failing the whole scan.
+_embed_retry_policy = retry(
+    retry=retry_if_exception(_is_retryable),
+    stop=stop_after_attempt(7),
+    wait=wait_exponential(multiplier=5, min=5, max=90),
+    reraise=True,
+)
+
 
 class GeminiEmbeddingProvider(EmbeddingProvider):
     name = "gemini"
@@ -55,7 +66,7 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
             headers={"x-goog-api-key": self._api_key},
         )
 
-    @_retry_policy
+    @_embed_retry_policy
     def _post(self, path: str, payload: dict[str, Any]) -> httpx.Response:
         response = self._client.post(path, json=payload)
         response.raise_for_status()
@@ -64,6 +75,8 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), _EMBED_BATCH_SIZE):
+            if start > 0:
+                time.sleep(_EMBED_BATCH_PAUSE_SECONDS)  # stay under per-minute quota
             batch = texts[start : start + _EMBED_BATCH_SIZE]
             payload = {
                 "requests": [
