@@ -1,6 +1,6 @@
-from fastapi import FastAPI, Request, status
+﻿from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import ORJSONResponse
+from fastapi.responses import JSONResponse
 
 from app.core.logging import get_logger
 
@@ -45,8 +45,8 @@ def _error_body(code: str, message: str, details: dict[str, object]) -> dict[str
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
-    async def app_error_handler(request: Request, exc: AppError) -> ORJSONResponse:
-        return ORJSONResponse(
+    async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+        return JSONResponse(
             status_code=exc.status_code,
             content=_error_body(exc.error_code, exc.message, exc.details),
         )
@@ -54,8 +54,8 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
         request: Request, exc: RequestValidationError
-    ) -> ORJSONResponse:
-        return ORJSONResponse(
+    ) -> JSONResponse:
+        return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=_error_body(
                 "validation_error", "Request validation failed", {"errors": exc.errors()}
@@ -63,9 +63,10 @@ def register_error_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(Exception)
-    async def unhandled_error_handler(request: Request, exc: Exception) -> ORJSONResponse:
+    async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.error("unhandled_exception", path=str(request.url.path), exc_info=exc)
-        return ORJSONResponse(
+        return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=_error_body("internal_error", "An unexpected error occurred", {}),
         )
+
