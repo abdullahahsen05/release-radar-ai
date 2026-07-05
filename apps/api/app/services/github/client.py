@@ -81,6 +81,7 @@ class GitHubClient:
             base_url=GITHUB_API_BASE,
             headers=headers,
             timeout=timeout or settings.external_api_timeout_seconds,
+            follow_redirects=True,  # e.g. renamed/moved repos return 301
         )
 
     def close(self) -> None:
