@@ -48,7 +48,7 @@ def test_gemini_embeddings_batch() -> None:
 def test_gemini_generate() -> None:
     respx.post(
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-2.0-flash-lite:generateContent"
+        "gemini-flash-lite-latest:generateContent"
     ).respond(json={"candidates": [{"content": {"parts": [{"text": "generated report"}]}}]})
     provider = GeminiLLMProvider(api_key="test-key")
     assert provider.generate("write a report") == "generated report"

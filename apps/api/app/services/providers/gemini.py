@@ -12,7 +12,8 @@ logger = get_logger(__name__)
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 EMBEDDING_MODEL = "gemini-embedding-001"
-GENERATION_MODEL = "gemini-2.0-flash-lite"
+# Alias that always points at the current lowest-cost Flash-Lite model.
+GENERATION_MODEL = "gemini-flash-lite-latest"
 
 _EMBED_BATCH_SIZE = 100
 

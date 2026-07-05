@@ -137,6 +137,29 @@ def _osv_response(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={})
 
 
+def _clear_intel_cache(db_session: Session) -> None:
+    """Drop cached intel for packages used here so respx mocks are actually hit.
+
+    The cache lives in the shared dev database and may hold real API responses
+    from previous live scans; the deletion rolls back with the test transaction.
+    """
+    from sqlalchemy import delete, or_
+
+    from app.models.api_cache import ApiCache
+
+    db_session.execute(
+        delete(ApiCache).where(
+            or_(
+                ApiCache.cache_key.in_(["npm:next", "npm:stripe"]),
+                ApiCache.cache_key.like("osv:next@%"),
+                ApiCache.cache_key.like("osv:stripe@%"),
+                ApiCache.cache_key == "gh_releases:vercel/next.js",
+            )
+        )
+    )
+    db_session.flush()
+
+
 def _create_scan(db_session: Session) -> ScanJob:
     repo = Repo(
         owner="example", name="pipeline-repo", url="https://github.com/example/pipeline-repo"
@@ -166,6 +189,7 @@ def _run(db_session: Session, scan_id: uuid.UUID) -> None:
 @respx.mock
 def test_full_pipeline_with_mocked_apis(db_session: Session) -> None:
     _mock_external_apis()
+    _clear_intel_cache(db_session)
     scan = _create_scan(db_session)
 
     _run(db_session, scan.id)
@@ -216,6 +240,7 @@ def test_full_pipeline_with_mocked_apis(db_session: Session) -> None:
 @respx.mock
 def test_pipeline_is_idempotent_on_retry(db_session: Session) -> None:
     _mock_external_apis()
+    _clear_intel_cache(db_session)
     scan = _create_scan(db_session)
 
     _run(db_session, scan.id)

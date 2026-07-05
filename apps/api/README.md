@@ -74,6 +74,10 @@ See [.env.example](.env.example). Key variables:
 | `LLM_PROVIDER` / `EMBEDDING_PROVIDER` | `gemini`, `openai`, or `mock` |
 | `EMBEDDING_DIMENSIONS` | pgvector column dimension (default 768) |
 
+> **Supabase tip:** the direct `db.<ref>.supabase.co` host is IPv6-only. If your
+> network lacks IPv6 connectivity, use the IPv4 session pooler instead:
+> `postgresql+psycopg://postgres.<ref>:<password>@aws-1-<region>.pooler.supabase.com:5432/postgres`
+
 ## Cost & safety caps
 
 Hard limits (override via environment) defined in

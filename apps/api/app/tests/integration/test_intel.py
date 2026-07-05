@@ -28,9 +28,29 @@ def test_cache_expiry(db_session: Session) -> None:
     assert cache_get(db_session, "test:expired") is None
 
 
+def _clear_next_cache(db_session: Session) -> None:
+    """Remove cached intel for 'next' left behind by live scans against the
+    shared dev database; the deletion rolls back with the test transaction."""
+    from sqlalchemy import delete, or_
+
+    from app.models.api_cache import ApiCache
+
+    db_session.execute(
+        delete(ApiCache).where(
+            or_(
+                ApiCache.cache_key == "npm:next",
+                ApiCache.cache_key.like("osv:next@%"),
+                ApiCache.cache_key == "gh_releases:vercel/next.js",
+            )
+        )
+    )
+    db_session.flush()
+
+
 @requires_database
 @respx.mock
 def test_enrich_dependencies_uses_cache(db_session: Session) -> None:
+    _clear_next_cache(db_session)
     npm_route = respx.get("https://registry.npmjs.org/next").respond(
         json={
             "name": "next",
