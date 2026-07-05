@@ -4,3 +4,4 @@ pytest-asyncio>=0.23,<2
 respx>=0.21,<1
 ruff>=0.6,<1
 mypy>=1.11,<2
+types-PyYAML>=6.0
