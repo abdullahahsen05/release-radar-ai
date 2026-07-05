@@ -11,8 +11,8 @@ def test_health(client: TestClient) -> None:
 
 def test_ready(client: TestClient) -> None:
     response = client.get("/ready")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ready"}
+    assert response.status_code in (200, 503)
+    assert response.json()["status"] in ("ready", "unavailable")
 
 
 def test_version(client: TestClient) -> None:

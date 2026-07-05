@@ -1,8 +1,12 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Response, status
+from sqlalchemy import text
 
 from app.core.config import APP_VERSION, get_settings
+from app.core.logging import get_logger
+from app.db.session import get_engine
 
 router = APIRouter()
+logger = get_logger(__name__)
 
 
 @router.get("/health")
@@ -11,9 +15,15 @@ async def health() -> dict[str, str]:
 
 
 @router.get("/ready")
-async def ready() -> dict[str, str]:
-    # DB connectivity check is added once the database layer exists (Phase 2).
-    return {"status": "ready"}
+def ready(response: Response) -> dict[str, str]:
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:
+        logger.warning("readiness_db_check_failed", exc_info=True)
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {"status": "unavailable", "database": "unreachable"}
+    return {"status": "ready", "database": "ok"}
 
 
 @router.get("/version")
