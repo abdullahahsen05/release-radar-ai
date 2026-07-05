@@ -1,3 +1,4 @@
+from app.models.api_cache import ApiCache
 from app.models.dependency import Dependency, DependencyUsage
 from app.models.eval_run import EvalRun
 from app.models.evidence import EvidenceChunk
@@ -9,6 +10,7 @@ from app.models.scan_job import ScanJob
 from app.models.vulnerability import Vulnerability
 
 __all__ = [
+    "ApiCache",
     "Dependency",
     "DependencyUsage",
     "EvalRun",
